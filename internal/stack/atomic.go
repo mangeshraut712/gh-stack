@@ -58,7 +58,7 @@ func writeFileAtomic(path string, data []byte, mode os.FileMode, replace bool) (
 	if _, err := f.Write(data); err != nil {
 		return err
 	}
-	if err := f.Sync(); err != nil {
+	if err := syncFile(f); err != nil {
 		return err
 	}
 	closed = true
