@@ -1424,3 +1424,21 @@ func TestModifyTUI_DropThenFoldUpSkipsDroppedNeighbor(t *testing.T) {
 	assert.True(t, model.Nodes()[1].Removed)
 	assert.True(t, model.Nodes()[2].Removed)
 }
+
+func TestPrintModifySuccess_DroppedPR(t *testing.T) {
+	cfg, out, stderr := config.NewTestConfig()
+	defer out.Close()
+	defer stderr.Close()
+	defer cfg.Out.Close()
+
+	// A dropped layer records the PR number, but the PR may already be closed.
+	printModifySuccess(cfg, &modifyview.ApplyResult{
+		DroppedPRs: []modifyview.DroppedPR{{Branch: "layer2", PRNumber: 42}},
+	})
+	require.NoError(t, cfg.Err.Close())
+	output, err := io.ReadAll(stderr)
+	require.NoError(t, err)
+	assert.Contains(t, string(output), "Dropped: layer2 (PR #42 unchanged")
+	assert.NotContains(t, string(output), "remains open")
+	assert.Contains(t, string(output), "gh pr close 42")
+}

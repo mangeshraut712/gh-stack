@@ -204,7 +204,7 @@ func printModifySuccess(cfg *config.Config, result *modifyview.ApplyResult) {
 	}
 
 	for _, d := range result.DroppedPRs {
-		cfg.Printf("  Dropped: %s (PR #%d remains open — close with `%s`)",
+		cfg.Printf("  Dropped: %s (PR #%d unchanged — if still open, close with `%s`)",
 			d.Branch, d.PRNumber, cfg.ColorAccent(fmt.Sprintf("gh pr close %d", d.PRNumber)))
 	}
 
