@@ -266,6 +266,7 @@ func resolveArgBranches(cfg *config.Config, opts *initOptions, sf *stack.StackFi
 		exists bool
 	}
 	resolved := make([]branchInfo, 0, len(opts.branches))
+	seen := make(map[string]bool, len(opts.branches))
 
 	for _, b := range opts.branches {
 		// Validate ref name before checking existence or creating
@@ -273,6 +274,12 @@ func resolveArgBranches(cfg *config.Config, opts *initOptions, sf *stack.StackFi
 			cfg.Errorf("invalid branch name %q: must be a valid git ref", b)
 			return nil, nil, ErrInvalidArgs
 		}
+
+		if seen[b] {
+			cfg.Errorf("branch %q specified more than once", b)
+			return nil, nil, ErrInvalidArgs
+		}
+		seen[b] = true
 
 		exists, err := git.BranchExists(b)
 		if err != nil {
