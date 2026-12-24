@@ -779,3 +779,19 @@ func TestInit_TwoPassValidation_InvalidRefName(t *testing.T) {
 	assert.Contains(t, output, "invalid branch name")
 	assert.Empty(t, created, "no branches should be created when an arg has an invalid ref name")
 }
+
+func TestInit_RejectsRepeatedBranchBeforeCreation(t *testing.T) {
+	for _, exists := range []bool{false, true} {
+		t.Run(fmt.Sprintf("exists=%t", exists), func(t *testing.T) {
+			restore := git.SetOps(&git.MockOps{
+				BranchExistsFn: func(string) (bool, error) { return exists, nil },
+				CreateBranchFn: func(string, string) error { t.Fatal("duplicate input must not create branches"); return nil },
+			})
+			defer restore()
+			cfg, outR, errR := config.NewTestConfig()
+			_, _, err := resolveArgBranches(cfg, &initOptions{branches: []string{"alpha", "beta", "alpha"}}, &stack.StackFile{}, "main")
+			require.ErrorIs(t, err, ErrInvalidArgs)
+			assert.Contains(t, collectOutput(cfg, outR, errR), `branch "alpha" specified more than once`)
+		})
+	}
+}
